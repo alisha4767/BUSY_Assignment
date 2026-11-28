@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  FLEET_MANAGER
+  TECHNICIAN
+}
+
+enum ServiceStatus {
+  DUE
+  BOOKED
+  IN_SERVICE
+  COMPLETED
+}
+
+enum TimelineEventType {
+  CREATED
+  STATUS_CHANGED
+  TECHNICIAN_ASSIGNED
+  TECHNICIAN_UNASSIGNED
+  DESCRIPTION_UPDATED
+  NOTE_ADDED
+}
+
+enum OdometerSource {
+  MANUAL
+  CSV_BULK
+  SERVICE_COMPLETION
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  createdServiceRecords ServiceRecord[]         @relation("CreatedServiceRecords")
+  assignedServices      ServiceAssignment[]     @relation("TechnicianAssignments")
+  madeAssignments       ServiceAssignment[]     @relation("AssignedByManager")
+  timelineEvents        ServiceTimelineEvent[]  @relation("TimelineActor")
+  odometerLogs          OdometerLog[]           @relation("OdometerRecorder")
+  alertDismissals       AlertDismissal[]        @relation("AlertDismisser")
+
+  @@map("users")
+}
+
+model Vehicle {
+  id                  String    @id @default(uuid())
+  registrationNumber  String    @unique @map("registration_number")
+  make                String
+  model               String
+  currentOdometer     Int       @map("current_odometer")
+  dateIntervalDays    Int       @map("date_interval_days")
+  mileageIntervalKm   Int       @map("mileage_interval_km")
+  gracePeriodDays     Int       @default(7) @map("grace_period_days")
+  lastServiceDate     DateTime  @default(now()) @map("last_service_date")
+  lastServiceOdometer Int       @map("last_service_odometer")
+  isArchived          Boolean   @default(false) @map("is_archived")
+  archivedAt          DateTime? @map("archived_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  serviceRecords  ServiceRecord[]
+  odometerLogs    OdometerLog[]
+  alertDismissals AlertDismissal[]
+
+  @@index([isArchived])
+  @@map("vehicles")
+}
+
+model ServiceRecord {
+  id                String        @id @default(uuid())
+  vehicleId         String        @map("vehicle_id")
+  description       String
+  status            ServiceStatus @default(DUE)
+  dueDate           DateTime      @default(now()) @map("due_date")
+  scheduledDate     DateTime?     @map("scheduled_date")
+  startedAt         DateTime?     @map("started_at")
+  completedAt       DateTime?     @map("completed_at")
+  completedOdometer Int?          @map("completed_odometer")
+  createdById       String        @map("created_by_id")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  vehicle        Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  createdBy      User                   @relation("CreatedServiceRecords", fields: [createdById], references: [id], onDelete: Restrict)
+  assignments    ServiceAssignment[]
+  timelineEvents ServiceTimelineEvent[]
+  alertDismissal AlertDismissal?
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@index([updatedAt])
+  @@map("service_records")
+}
+
+model ServiceAssignment {
+  id              String   @id @default(uuid())
+  serviceRecordId String   @map("service_record_id")
+  technicianId    String   @map("technician_id")
+  assignedById    String   @map("assigned_by_id")
+  assignedAt      DateTime @default(now()) @map("assigned_at")
+
+  serviceRecord ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  technician    User          @relation("TechnicianAssignments", fields: [technicianId], references: [id], onDelete: Restrict)
+  assignedBy    User          @relation("AssignedByManager", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@unique([serviceRecordId, technicianId])
+  @@index([technicianId])
+  @@map("service_assignments")
+}
+
+model ServiceTimelineEvent {
+  id              String            @id @default(uuid())
+  serviceRecordId String            @map("service_record_id")
+  actorId         String            @map("actor_id")
+  eventType       TimelineEventType @map("event_type")
+  oldValue        String?           @map("old_value")
+  newValue        String?           @map("new_value")
+  note            String?
+  createdAt       DateTime          @default(now()) @map("created_at")
+
+  serviceRecord ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  actor         User          @relation("TimelineActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([serviceRecordId, createdAt])
+  @@map("service_timeline_events")
+}
+
+model OdometerLog {
+  id           String         @id @default(uuid())
+  vehicleId    String         @map("vehicle_id")
+  reading      Int
+  source       OdometerSource
+  recordedById String         @map("recorded_by_id")
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  vehicle    Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  recordedBy User    @relation("OdometerRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId, createdAt])
+  @@map("odometer_logs")
+}
+
+model AlertDismissal {
+  id              String   @id @default(uuid())
+  vehicleId       String   @map("vehicle_id")
+  serviceRecordId String   @unique @map("service_record_id")
+  dismissedById   String   @map("dismissed_by_id")
+  dismissedAt     DateTime @default(now()) @map("dismissed_at")
+
+  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  serviceRecord ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  dismissedBy   User          @relation("AlertDismisser", fields: [dismissedById], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId])
+  @@map("alert_dismissals")
+}
