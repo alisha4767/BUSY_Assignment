@@ -56,8 +56,9 @@ router.get('/', requireAuth, async (req, res) => {
 
 // Dismiss an overdue alert for that vehicle's current overdue service record (Fleet Manager only)
 router.post('/:serviceRecordId/dismiss', requireAuth, requireManager, async (req, res) => {
+  const serviceRecordId = String(req.params.serviceRecordId);
   const record = await prisma.serviceRecord.findUnique({
-    where: { id: req.params.serviceRecordId },
+    where: { id: serviceRecordId },
     include: { vehicle: true },
   });
 
