@@ -217,14 +217,15 @@ router.post('/', requireAuth, requireManager, async (req, res) => {
 
 // Get service record detail + immutable timeline
 router.get('/:id', requireAuth, async (req, res) => {
-  const allowed = await canAccessRecord(req.params.id, req.user!.id, req.user!.role);
+  const recordId = String(req.params.id);
+  const allowed = await canAccessRecord(recordId, req.user!.id, req.user!.role);
   if (!allowed) {
     res.status(403).json({ error: 'Forbidden: You are not assigned to this service record.' });
     return;
   }
 
   const record = await prisma.serviceRecord.findUnique({
-    where: { id: req.params.id },
+    where: { id: recordId },
     include: {
       vehicle: true,
       createdBy: { select: { id: true, name: true, email: true } },
@@ -257,7 +258,8 @@ router.get('/:id', requireAuth, async (req, res) => {
 
 // Update work description (Fleet Manager or assigned Technician)
 router.patch('/:id', requireAuth, async (req, res) => {
-  const allowed = await canAccessRecord(req.params.id, req.user!.id, req.user!.role);
+  const recordId = String(req.params.id);
+  const allowed = await canAccessRecord(recordId, req.user!.id, req.user!.role);
   if (!allowed) {
     res.status(403).json({ error: 'Forbidden: Only assigned technicians or a fleet manager can update this record.' });
     return;
@@ -269,7 +271,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
     return;
   }
 
-  const existing = await prisma.serviceRecord.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.serviceRecord.findUnique({ where: { id: recordId } });
   if (!existing) {
     res.status(404).json({ error: 'Service record not found.' });
     return;
@@ -304,7 +306,8 @@ router.patch('/:id', requireAuth, async (req, res) => {
 
 // Append immutable note (Fleet Manager or assigned Technician)
 router.post('/:id/notes', requireAuth, async (req, res) => {
-  const allowed = await canAccessRecord(req.params.id, req.user!.id, req.user!.role);
+  const recordId = String(req.params.id);
+  const allowed = await canAccessRecord(recordId, req.user!.id, req.user!.role);
   if (!allowed) {
     res.status(403).json({ error: 'Forbidden: You are not assigned to this service record.' });
     return;
@@ -316,7 +319,7 @@ router.post('/:id/notes', requireAuth, async (req, res) => {
     return;
   }
 
-  const existing = await prisma.serviceRecord.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.serviceRecord.findUnique({ where: { id: recordId } });
   if (!existing) {
     res.status(404).json({ error: 'Service record not found.' });
     return;
@@ -343,6 +346,7 @@ router.post('/:id/notes', requireAuth, async (req, res) => {
 
 // Assign technician (Fleet Manager only)
 router.post('/:id/assignments', requireAuth, requireManager, async (req, res) => {
+  const recordId = String(req.params.id);
   const parsed = assignTechSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid technicianId' });
@@ -350,7 +354,7 @@ router.post('/:id/assignments', requireAuth, requireManager, async (req, res) =>
   }
 
   const [record, technician] = await Promise.all([
-    prisma.serviceRecord.findUnique({ where: { id: req.params.id } }),
+    prisma.serviceRecord.findUnique({ where: { id: recordId } }),
     prisma.user.findUnique({ where: { id: parsed.data.technicianId } }),
   ]);
 
@@ -405,11 +409,13 @@ router.post('/:id/assignments', requireAuth, requireManager, async (req, res) =>
 
 // Unassign technician (Fleet Manager only)
 router.delete('/:id/assignments/:technicianId', requireAuth, requireManager, async (req, res) => {
+  const recordId = String(req.params.id);
+  const technicianId = String(req.params.technicianId);
   const existing = await prisma.serviceAssignment.findUnique({
     where: {
       serviceRecordId_technicianId: {
-        serviceRecordId: req.params.id,
-        technicianId: req.params.technicianId,
+        serviceRecordId: recordId,
+        technicianId,
       },
     },
     include: { technician: { select: { id: true, name: true, email: true } } },
@@ -424,13 +430,13 @@ router.delete('/:id/assignments/:technicianId', requireAuth, requireManager, asy
     await tx.serviceAssignment.delete({ where: { id: existing.id } });
     await tx.serviceTimelineEvent.create({
       data: {
-        serviceRecordId: req.params.id,
+        serviceRecordId: recordId,
         actorId: req.user!.id,
         eventType: TimelineEventType.TECHNICIAN_UNASSIGNED,
         oldValue: `${existing.technician.name} (${existing.technician.email})`,
       },
     });
-    await tx.serviceRecord.update({ where: { id: req.params.id }, data: { updatedAt: new Date() } });
+    await tx.serviceRecord.update({ where: { id: recordId }, data: { updatedAt: new Date() } });
   });
 
   res.json({ ok: true });
@@ -438,7 +444,8 @@ router.delete('/:id/assignments/:technicianId', requireAuth, requireManager, asy
 
 // Strict Service Lifecycle Transition (Goal 4)
 router.post('/:id/transition', requireAuth, async (req, res) => {
-  const allowed = await canAccessRecord(req.params.id, req.user!.id, req.user!.role);
+  const recordId = String(req.params.id);
+  const allowed = await canAccessRecord(recordId, req.user!.id, req.user!.role);
   if (!allowed) {
     res.status(403).json({ error: 'Forbidden: Only assigned technicians or a fleet manager can transition this record.' });
     return;
@@ -451,7 +458,7 @@ router.post('/:id/transition', requireAuth, async (req, res) => {
   }
 
   const record = await prisma.serviceRecord.findUnique({
-    where: { id: req.params.id },
+    where: { id: recordId },
     include: {
       vehicle: true,
       assignments: true,
