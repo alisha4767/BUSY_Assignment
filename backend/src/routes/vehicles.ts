@@ -116,8 +116,9 @@ router.get('/', requireAuth, requireManager, async (req, res) => {
 
 // Get single vehicle with full service history and odometer logs (Fleet Manager only)
 router.get('/:id', requireAuth, requireManager, async (req, res) => {
+  const vehicleId = String(req.params.id);
   const vehicle = await prisma.vehicle.findUnique({
-    where: { id: req.params.id },
+    where: { id: vehicleId },
     include: {
       serviceRecords: {
         include: {
@@ -212,7 +213,8 @@ router.patch('/:id', requireAuth, requireManager, async (req, res) => {
     return;
   }
 
-  const existing = await prisma.vehicle.findUnique({ where: { id: req.params.id } });
+  const vehicleId = String(req.params.id);
+  const existing = await prisma.vehicle.findUnique({ where: { id: vehicleId } });
   if (!existing) {
     res.status(404).json({ error: 'Vehicle not found.' });
     return;
@@ -264,7 +266,8 @@ router.patch('/:id', requireAuth, requireManager, async (req, res) => {
 
 // Archive vehicle (Fleet Manager only)
 router.post('/:id/archive', requireAuth, requireManager, async (req, res) => {
-  const existing = await prisma.vehicle.findUnique({ where: { id: req.params.id } });
+  const vehicleId = String(req.params.id);
+  const existing = await prisma.vehicle.findUnique({ where: { id: vehicleId } });
   if (!existing) {
     res.status(404).json({ error: 'Vehicle not found.' });
     return;
@@ -278,7 +281,8 @@ router.post('/:id/archive', requireAuth, requireManager, async (req, res) => {
 
 // Restore archived vehicle (Fleet Manager only)
 router.post('/:id/restore', requireAuth, requireManager, async (req, res) => {
-  const existing = await prisma.vehicle.findUnique({ where: { id: req.params.id } });
+  const vehicleId = String(req.params.id);
+  const existing = await prisma.vehicle.findUnique({ where: { id: vehicleId } });
   if (!existing) {
     res.status(404).json({ error: 'Vehicle not found.' });
     return;
