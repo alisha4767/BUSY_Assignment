@@ -1,36 +1,33 @@
 # Decisions
 
-Log the decisions that actually shaped this codebase — the ones where a real alternative existed and
-you picked one. At least five entries. For each: what you chose, what you rejected, and why. At least
-one entry must be a decision you later reversed — say what changed your mind. It can be any entry
-below, not necessarily the last one; add a **Later reversed:** line to whichever one it is.
+## Decision 1 — 3-Tier Split vs Monolithic Next.js Full-Stack
 
-## Decision 1
+- **Chose:** 3-tier architecture (`frontend/` Next.js on Vercel + `backend/` Express/TypeScript on Render + `database/` Supabase PostgreSQL).
+- **Rejected:** Putting API routes inside Next.js (`app/api/*`).
+- **Why:** Clean separation of concerns between the UI layer (`frontend/`), domain/RBAC/CSV API (`backend/`), and PostgreSQL (`database/`). Makes the Express backend independently deployable, testable, and easy to inspect.
+- **Trade-off:** Requires CORS configuration and dual deployment (Render + Vercel), plus Render free tier can cold-start after idle.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 2 — Bearer JWT + HTTP-Only Cookie vs Cookie-Only Auth
 
-## Decision 2
+- **Chose:** Return a signed JWT in `POST /api/auth/login` (stored in `localStorage` and sent via `Authorization: Bearer <token>`) **in addition** to setting an HTTP-only `fm_token` cookie.
+- **Rejected:** Relying exclusively on `Set-Cookie` across Vercel (`*.vercel.app`) and Render (`*.onrender.com`).
+- **Why:** Modern browsers increasingly block third-party cookies across separate domains (`vercel.app` -> `onrender.com`). Supporting `Authorization: Bearer` alongside cookies guarantees authentication works reliably in all browsers when deployed across two hosts.
+- **Later reversed:** Initially planned cookie-only auth (`credentials: 'include'`), then reversed to dual Bearer + cookie once the 3-tier cross-origin deployment (Vercel + Render) was chosen.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 3 — Keying `AlertDismissal` to `serviceRecordId` Instead of `vehicleId`
 
-## Decision 3
+- **Chose:** `alert_dismissals.service_record_id` (`@unique`) linked to the specific overdue `ServiceRecord`.
+- **Rejected:** Storing a `dismissed_until` or `alert_dismissed` boolean directly on `vehicles`.
+- **Why:** Goal 10 requires that if a fleet manager dismisses an overdue alert for a vehicle, it stays dismissed for *that* cycle, **but returns** if the vehicle completes service, becomes due again on its next cycle, and passes the grace period unbooked. Keying dismissals to `serviceRecordId` models this rule naturally with zero extra reset logic.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 4 — Prisma ORM + PostgreSQL Transactions vs Raw SQL
 
-## Decision 4
+- **Chose:** Prisma ORM (`schema.prisma` + `prisma.$transaction`).
+- **Rejected:** Writing raw `pg` SQL queries by hand.
+- **Why:** Service completion, bulk CSV odometer updates, and technician assignments each touch 2–4 tables (`vehicles`, `service_records`, `odometer_logs`, `service_timeline_events`) and must succeed or roll back atomically. Prisma gives us type-safe queries, clean migrations, and concise transactions.
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+## Decision 5 — System Font Stack vs `next/font/google`
 
-## Decision 5
-
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Tailwind's `font-sans antialiased` system font stack.
+- **Rejected:** Fetching `Inter` at build time via `next/font/google`.
+- **Why:** `next/font/google` makes external network requests to `fonts.googleapis.com` during `next build`, which fails in offline/sandboxed build environments. Using system fonts keeps builds deterministic and fast everywhere.
