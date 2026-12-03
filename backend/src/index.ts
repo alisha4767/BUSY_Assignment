@@ -15,13 +15,22 @@ const PORT = Number(process.env.PORT || 4000);
 
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000,http://127.0.0.1:3000')
   .split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      const normalized = origin?.replace(/\/+$/, '');
+      const isAllowedVercel = normalized
+        ? /^https:\/\/busy-assignment(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalized)
+        : false;
+      if (
+        !normalized ||
+        allowedOrigins.includes(normalized) ||
+        allowedOrigins.includes('*') ||
+        isAllowedVercel
+      ) {
         callback(null, true);
       } else {
         callback(new Error(`Origin ${origin} not allowed by CORS`));
