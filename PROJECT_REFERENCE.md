@@ -79,6 +79,8 @@ c:\Busy_Assignment\
 
 - **Repository Root:** `c:\Busy_Assignment`
 - **GitHub Remote (`origin`):** `https://github.com/alisha4767/BUSY_Assignment.git`
+- **Live Frontend (Vercel):** `https://busy-assignment-five.vercel.app`
+- **Live Backend (Render):** `https://fleetflow-api-kgd7.onrender.com`
 - **Current Branch:** `main`
 - **Completed:**
   - `[2026-12-02]` Read and analyzed all assignment files (`README.md`, `SUBMISSION.md`, `.gitignore`, `docs/*`).

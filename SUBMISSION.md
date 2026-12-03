@@ -5,7 +5,8 @@ Fill this in and commit it. This is the first file we open.
 ## Links
 
 - **GitHub repository:** https://github.com/alisha4767/BUSY_Assignment
-- **Live application:** <Pending Vercel + Render deployment — see deployment instructions>
+- **Live application:** https://busy-assignment-five.vercel.app
+- **Backend API (Render):** https://fleetflow-api-kgd7.onrender.com
 
 ## Notes for the reviewer
 
