@@ -1,3 +1,51 @@
+# FleetFlow — Fleet Maintenance System (Assignment 08)
+
+> **Live Application:** https://busy-assignment-five.vercel.app  
+> **Backend API (Render):** https://fleetflow-api-kgd7.onrender.com  
+> **GitHub Repository:** https://github.com/alisha4767/BUSY_Assignment  
+> *(Note: The Render free-tier backend sleeps when idle; the first API request may take ~50–60 seconds to wake.)*
+
+## Architecture & Repository Structure
+
+- `frontend/` — **Next.js 15 (App Router, TypeScript)**, Tailwind CSS, Framer Motion, Recharts (deployed on **Vercel**)
+- `backend/` — **Express + TypeScript + Prisma ORM**, Zod, `bcryptjs`, JWT, CSV (`csv-parse` / `csv-stringify`) (deployed on **Render**)
+- `database/` — Database documentation & sample CSV (`sample-odometer-upload.csv`) for **Supabase PostgreSQL**
+- `docs/` — [architecture.md](docs/architecture.md), [schema.md](docs/schema.md), [plan.md](docs/plan.md), [decisions.md](docs/decisions.md), [ai-prompts.md](docs/ai-prompts.md)
+- [SUBMISSION.md](SUBMISSION.md) — Final submission checklist, demo credentials, and reflection
+
+## Demo Credentials
+
+| Role | Email | Password |
+|---|---|---|
+| Fleet Manager | `manager@fleetflow.demo` | `Manager@123` |
+| Technician | `alex@fleetflow.demo` | `Tech@123` |
+| Technician | `priya@fleetflow.demo` | `Tech@123` |
+| Technician | `carlos@fleetflow.demo` | `Tech@123` |
+
+*(You can also create new Fleet Manager or Technician accounts via `/login` using a genuine email address with valid MX records.)*
+
+## Local Setup
+
+1. **Backend (`backend/`):**
+   ```bash
+   cd backend
+   cp .env.example .env   # add Supabase DATABASE_URL, DIRECT_URL, JWT_SECRET
+   npm install
+   npx prisma generate
+   npx prisma db push
+   npm run seed
+   npm run dev            # http://localhost:4000
+   ```
+2. **Frontend (`frontend/`):**
+   ```bash
+   cd frontend
+   cp .env.example .env.local   # set NEXT_PUBLIC_API_URL=http://localhost:4000
+   npm install
+   npm run dev                  # http://localhost:3000
+   ```
+
+---
+
 # Assignment 08 — Fleet Maintenance
 
 ## The scenario

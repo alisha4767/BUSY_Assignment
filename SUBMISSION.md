@@ -10,9 +10,9 @@ Fill this in and commit it. This is the first file we open.
 
 ## Notes for the reviewer
 
-- **3-tier architecture:** Frontend (`frontend/`) on Vercel, Express + Prisma API (`backend/`) on Render, PostgreSQL (`database/`) on Supabase.
+- **3-tier architecture:** Frontend (`frontend/`) on Vercel, Express + Prisma API (`backend/`) on Render, PostgreSQL (`database/`) on Supabase (connected via IPv4 Session Pooler).
 - **Cold start note:** The Render free tier sleeps when idle and the first API request can take ~50–60 seconds to wake up.
-- **Demo accounts:** Use the one-click **Quick Demo Accounts** buttons on `/login` or enter the credentials below.
+- **Demo accounts & Signup:** Use the one-click **Example Demo Accounts** buttons on `/login`, enter the credentials below, or create a new Fleet Manager / Technician account with a genuine email address (validated via DNS MX records).
 
 ## Demo credentials
 
