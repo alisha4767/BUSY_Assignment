@@ -4,6 +4,12 @@
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
   }
+
+  /* Prevent Edge/IE from rendering a duplicate native eye icon inside password inputs */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
+  }
 }
 
 /* Custom subtle scrollbars */
