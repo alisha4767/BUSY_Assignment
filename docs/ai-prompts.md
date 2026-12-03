@@ -32,3 +32,16 @@ All pages and components (`AppShell`, `StatusBadge`, `AuthContext`, and all 7 ap
 
 ### What you corrected (Bad Output #2 — `next/font/google` Build Failure)
 `next build` failed when `next/font/google` tried to fetch `Inter` from `fonts.googleapis.com` inside an offline build environment. Removed `next/font/google` in `layout.tsx` and switched to Tailwind's `font-sans antialiased` stack so builds succeed deterministically offline and in CI.
+
+## 4. Signup Validation & Production Deployment (Render + Vercel + Supabase)
+
+### Prompt
+Add user/technician signup with genuine email validation, password confirmation, show/hide password toggles, and deploy the 3-tier app to Render and Vercel.
+
+### What you got
+`POST /api/auth/signup`, updated `/login` UI with Sign In / Create Account tabs, and production deployment configs.
+
+### What you corrected (Bad Output #3 — Broken DNS Delegation & IPv6 Timeout)
+1. **Fake/broken email domain (`sam@sa.co`):** `sa.co` returned `SERVFAIL / REFUSED` rather than `ENOTFOUND`, bypassing the initial DNS fallback. Updated `isGenuineEmailDomain()` in `backend/src/routes/auth.ts` to strictly require valid MX records in production (`NODE_ENV=production`).
+2. **Render → Supabase timeout:** Render's IPv4-only network timed out against Supabase's IPv6 direct host; switched to Supabase's IPv4 Session Pooler URI.
+3. **Edge duplicate password eye icon:** Added `input[type='password']::-ms-reveal { display: none; }` in `globals.css`.

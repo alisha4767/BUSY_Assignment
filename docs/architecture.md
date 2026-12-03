@@ -39,5 +39,4 @@ This system is a **3-tier web application** organized into `frontend/`, `backend
 ## 4. What We Decided *Not* to Build
 
 - **Stretch goals** (fuel tracking, parts inventory, driver trip logs, GPS integration) — deliberately excluded to keep all 10 mandatory goals solid and well-tested within the 12-hour budget.
-- **Email/SMS push notifications** — overdue alerts are surfaced in-app via the navigation badge and `/alerts` page rather than external SMTP/Twilio integrations.
-- **Self-registration / password reset** — accounts are seeded and role-scoped (`FLEET_MANAGER`, `TECHNICIAN`) so demo reviewers can sign in immediately without email verification friction.
+- **Email/SMS push notifications & password-reset emails** — overdue alerts are surfaced in-app via the navigation badge and `/alerts` page rather than external SMTP/Twilio integrations. Self-registration (`POST /api/auth/signup` with DNS MX domain validation) is supported for both roles.

@@ -31,3 +31,9 @@
 - **Chose:** Tailwind's `font-sans antialiased` system font stack.
 - **Rejected:** Fetching `Inter` at build time via `next/font/google`.
 - **Why:** `next/font/google` makes external network requests to `fonts.googleapis.com` during `next build`, which fails in offline/sandboxed build environments. Using system fonts keeps builds deterministic and fast everywhere.
+
+## Decision 6 — Supabase Session Pooler vs Direct Connection on Render
+
+- **Chose:** Supabase Session Pooler (`aws-1-ap-northeast-2.pooler.supabase.com:5432`) for `DATABASE_URL` and `DIRECT_URL` on Render.
+- **Rejected:** Supabase Direct Connection (`db.<project>.supabase.co:5432`).
+- **Why:** Render's free tier only supports IPv4 outbound networking, while Supabase's direct host is IPv6-only, causing production login/signup requests to time out. Switching to the IPv4-compatible Session Pooler resolved the timeout immediately.
