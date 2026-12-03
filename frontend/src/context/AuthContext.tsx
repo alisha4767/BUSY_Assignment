@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { apiFetch, getStoredToken, setStoredToken } from '@/lib/api';
-import { User } from '@/lib/types';
+import { Role, User } from '@/lib/types';
 
 interface AuthContextValue {
   user: User | null;
@@ -10,6 +10,13 @@ interface AuthContextValue {
   alertCount: number;
   refreshAlerts: () => Promise<void>;
   login: (email: string, password: string) => Promise<User>;
+  signup: (
+    name: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+    role: Role
+  ) => Promise<User>;
   logout: () => Promise<void>;
 }
 
@@ -57,7 +64,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     setStoredToken(data.token);
     setUser(data.user);
-    await refreshAlerts();
+    refreshAlerts();
+    return data.user;
+  };
+
+  const signup = async (
+    name: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+    role: Role
+  ): Promise<User> => {
+    const data = await apiFetch<{ token: string; user: User }>('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password, confirmPassword, role }),
+    });
+    setStoredToken(data.token);
+    setUser(data.user);
+    refreshAlerts();
     return data.user;
   };
 
@@ -73,7 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, alertCount, refreshAlerts, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, alertCount, refreshAlerts, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );
