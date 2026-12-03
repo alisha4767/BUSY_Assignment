@@ -37,24 +37,18 @@ async function isGenuineEmailDomain(email: string): Promise<boolean> {
   try {
     const mx = await Promise.race([
       dns.resolveMx(domain),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2000)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2500)),
     ]);
-    if (Array.isArray(mx) && mx.length > 0) return true;
+    return Array.isArray(mx) && mx.length > 0;
   } catch (err: unknown) {
     const code = (err as { code?: string; message?: string })?.code || (err as Error)?.message;
-    // Only hard-reject when DNS explicitly says the domain does not exist
+    // Reject whenever DNS confirms the domain has no mail servers (MX records)
     if (code === 'ENOTFOUND' || code === 'ENODATA' || code === 'NXDOMAIN') {
-      try {
-        const a = await dns.resolve4(domain);
-        return Array.isArray(a) && a.length > 0;
-      } catch {
-        return false;
-      }
+      return false;
     }
     // If DNS is unreachable/timed out in local sandbox, allow valid non-disposable domains
     return true;
   }
-  return false;
 }
 
 const signupSchema = z
