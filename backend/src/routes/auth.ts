@@ -42,12 +42,15 @@ async function isGenuineEmailDomain(email: string): Promise<boolean> {
     return Array.isArray(mx) && mx.length > 0;
   } catch (err: unknown) {
     const code = (err as { code?: string; message?: string })?.code || (err as Error)?.message;
-    // Reject whenever DNS confirms the domain has no mail servers (MX records)
-    if (code === 'ENOTFOUND' || code === 'ENODATA' || code === 'NXDOMAIN') {
+    // In production (Render), require valid MX records unconditionally
+    if (process.env.NODE_ENV === 'production') {
       return false;
     }
-    // If DNS is unreachable/timed out in local sandbox, allow valid non-disposable domains
-    return true;
+    // In local dev sandbox, only allow fallback when DNS itself is unreachable
+    if (code === 'ECONNREFUSED' || code === 'DNS_TIMEOUT') {
+      return true;
+    }
+    return false;
   }
 }
 
