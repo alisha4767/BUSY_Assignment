@@ -25,26 +25,34 @@ const BLOCKED_DISPOSABLE_DOMAINS = new Set([
 
 async function isGenuineEmailDomain(email: string): Promise<boolean> {
   const domain = email.split('@')[1]?.toLowerCase();
-  if (!domain || !domain.includes('.') || BLOCKED_DISPOSABLE_DOMAINS.has(domain)) {
+  if (
+    !domain ||
+    !domain.includes('.') ||
+    BLOCKED_DISPOSABLE_DOMAINS.has(domain) ||
+    /\.(test|invalid|localhost|example|demo|local)$/i.test(domain)
+  ) {
     return false;
   }
+
   try {
     const mx = await Promise.race([
       dns.resolveMx(domain),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2000)),
     ]);
     if (Array.isArray(mx) && mx.length > 0) return true;
-  } catch {
-    // Fallback to A record check if MX lookup fails
-    try {
-      const a = await Promise.race([
-        dns.resolve4(domain),
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000)),
-      ]);
-      if (Array.isArray(a) && a.length > 0) return true;
-    } catch {
-      return false;
+  } catch (err: unknown) {
+    const code = (err as { code?: string; message?: string })?.code || (err as Error)?.message;
+    // Only hard-reject when DNS explicitly says the domain does not exist
+    if (code === 'ENOTFOUND' || code === 'ENODATA' || code === 'NXDOMAIN') {
+      try {
+        const a = await dns.resolve4(domain);
+        return Array.isArray(a) && a.length > 0;
+      } catch {
+        return false;
+      }
     }
+    // If DNS is unreachable/timed out in local sandbox, allow valid non-disposable domains
+    return true;
   }
   return false;
 }

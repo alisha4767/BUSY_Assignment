@@ -13,7 +13,7 @@ import alertRoutes from './routes/alerts';
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
 
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000,http://127.0.0.1:3000')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -67,7 +67,17 @@ app.use('/api/alerts', alertRoutes);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Unhandled error:', err);
-  res.status(500).json({ error: err.message || 'Internal server error' });
+  if (!res.headersSent) {
+    res.status(500).json({ error: err.message || 'Internal server error' });
+  }
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection (kept server alive):', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception (kept server alive):', err);
 });
 
 app.listen(PORT, () => {
