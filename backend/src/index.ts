@@ -34,6 +34,26 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'FleetFlow Fleet Maintenance API',
+    status: 'running',
+    health: '/api/health',
+    endpoints: [
+      'POST /api/auth/signup',
+      'POST /api/auth/login',
+      'GET /api/auth/me',
+      'GET /api/dashboard',
+      'GET /api/vehicles',
+      'GET /api/service-records',
+      'POST /api/csv/odometer',
+      'GET /api/csv/service-history',
+      'GET /api/alerts',
+    ],
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'fleet-maintenance-api', timestamp: new Date().toISOString() });
 });
