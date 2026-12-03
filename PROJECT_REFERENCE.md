@@ -46,16 +46,16 @@ c:\Busy_Assignment\
 
 | # | Goal | Key Rules & Server-Side Enforcement | Status |
 |---|------|--------------------------------------|--------|
-| 1 | **Accounts & Roles** | Email + password login. `fleet_manager` vs `technician` enforced on Express API. | Pending |
-| 2 | **Vehicles** | Registration number, make & model, current odometer, date interval (days), mileage interval. Edit, archive, restore (preserves history). | Pending |
-| 3 | **Service Records** | Belongs to 1 vehicle; description + assigned technicians. Created by manager; description editable by assigned tech/manager; assignments by manager only. | Pending |
-| 4 | **Service Lifecycle** | Strict `Due -> Booked -> In Service -> Completed`. Auto-Due on date OR mileage interval; Due past grace period = Overdue. Completed resets both counters. Illegal moves rejected by server. | Pending |
-| 5 | **Assignment** | Many-to-many techs <-> records. Manager only assigns/unassigns. Techs see unified list of assigned records. | Pending |
-| 6 | **Finding Service Records** | Server-side text search (description), filters (vehicle, status, technician), sort (scheduled date, status, last update), pagination + total count. | Pending |
-| 7 | **Bulk Odometer CSV & Export** | Per-row report: valid rows update odometer (+ Due check); lower/invalid rows rejected with reason; partial success allowed. Separate CSV export of service history. | Pending |
-| 8 | **Dashboard** | KPIs (due, in service, completed this week, overdue), breakdowns by status & technician, 8-week completed services chart. | Pending |
-| 9 | **Immutable Timeline** | Append-only audit log (created, status changes, assignments, notes). Cannot be edited or deleted. | Pending |
-| 10 | **Overdue Service Alerts** | Overdue alerts list + nav badge. Manager can dismiss per vehicle; reappears if vehicle becomes due & overdue again on next cycle. | Pending |
+| 1 | **Accounts & Roles** | Email + password login. `fleet_manager` vs `technician` enforced on Express API. | Done |
+| 2 | **Vehicles** | Registration number, make & model, current odometer, date interval (days), mileage interval. Edit, archive, restore (preserves history). | Done |
+| 3 | **Service Records** | Belongs to 1 vehicle; description + assigned technicians. Created by manager; description editable by assigned tech/manager; assignments by manager only. | Done |
+| 4 | **Service Lifecycle** | Strict `Due -> Booked -> In Service -> Completed`. Auto-Due on date OR mileage interval; Due past grace period = Overdue. Completed resets both counters. Illegal moves rejected by server. | Done |
+| 5 | **Assignment** | Many-to-many techs <-> records. Manager only assigns/unassigns. Techs see unified list of assigned records. | Done |
+| 6 | **Finding Service Records** | Server-side text search (description), filters (vehicle, status, technician), sort (scheduled date, status, last update), pagination + total count. | Done |
+| 7 | **Bulk Odometer CSV & Export** | Per-row report: valid rows update odometer (+ Due check); lower/invalid rows rejected with reason; partial success allowed. Separate CSV export of service history. | Done |
+| 8 | **Dashboard** | KPIs (due, in service, completed this week, overdue), breakdowns by status & technician, 8-week completed services chart. | Done |
+| 9 | **Immutable Timeline** | Append-only audit log (created, status changes, assignments, notes). Cannot be edited or deleted. | Done |
+| 10 | **Overdue Service Alerts** | Overdue alerts list + nav badge. Manager can dismiss per vehicle; reappears if vehicle becomes due & overdue again on next cycle. | Done |
 
 ---
 
